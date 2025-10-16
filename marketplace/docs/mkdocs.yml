@@ -1,0 +1,17 @@
+site_name: Marketplace - Documentation
+site_description: Documentation interne du projet Marketplace
+site_author: Equipe Marketplace
+theme:
+  language: fr
+  name: material
+
+# Indique le bon dossier racine pour les fichiers markdown
+docs_dir: content
+
+nav:
+  - Accueil: index.md
+  - Démarrage: getting-started.md
+  - Developer:
+      - Architecture: developer/architecture.md
+      - Integrations: developer/integrations.md
+      - Automation: developer/automation.md

@@ -1,0 +1,121 @@
+services:
+  app:
+    build: ./app
+    container_name: m_app
+    restart: unless-stopped
+    environment:
+      - APP_ENV=prod
+      - DATABASE_URL=mysql://${MYSQL_USER}:${MYSQL_PASSWORD}@db:3306/${MYSQL_DATABASE}
+      - REDIS_URL=${REDIS_URL}
+      - MAILER_DSN=${MAILER_DSN}
+    volumes:
+      - ./app:/var/www/html:cached
+    depends_on:
+      - db
+      - redis
+      - mailhog
+    networks:
+      - backend
+
+  db:
+    image: mysql:8.0
+    container_name: m_db
+    restart: unless-stopped
+    environment:
+      - MYSQL_DATABASE=${MYSQL_DATABASE}
+      - MYSQL_USER=${MYSQL_USER}
+      - MYSQL_PASSWORD=${MYSQL_PASSWORD}
+      - MYSQL_ROOT_PASSWORD=root
+    volumes:
+      - ./marketplace/data/mysql:/var/lib/mysql
+    networks:
+      - backend
+
+  redis:
+    image: redis:7-alpine
+    container_name: m_redis
+    restart: unless-stopped
+    volumes:
+      - ./marketplace/data/redis:/data
+    networks:
+      - backend
+
+  n8n:
+    image: n8nio/n8n:latest
+    container_name: m_n8n
+    restart: unless-stopped
+    environment:
+      - N8N_BASIC_AUTH_ACTIVE=true
+      - N8N_BASIC_AUTH_USER=${N8N_USER}
+      - N8N_BASIC_AUTH_PASSWORD=${N8N_PASSWORD}
+      - N8N_HOST=n8n.${PROJECT_DOMAIN}
+      - N8N_PORT=5678
+      - N8N_PROTOCOL=https
+    volumes:
+      - ./marketplace/n8n:/home/node/.n8n
+    networks:
+      - backend
+
+  docs:
+    image: squidfunk/mkdocs-material:latest
+    container_name: m_docs
+    working_dir: /docs
+    volumes:
+      - ./marketplace/docs:/docs
+    networks:
+      - backend
+
+  ollama:
+    image: ollama/ollama:latest
+    container_name: m_ollama
+    restart: unless-stopped
+    ports:
+      - "11434:11434"
+    volumes:
+      - ./marketplace/ollama:/root/.ollama
+    networks:
+      - backend
+
+  mailhog:
+    image: mailhog/mailhog
+    container_name: m_mailhog
+    restart: unless-stopped
+    networks:
+      - backend
+
+  dozzle:
+    image: amir20/dozzle:latest
+    container_name: m_dozzle
+    restart: unless-stopped
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+    networks:
+      - backend
+
+  caddy:
+    image: caddy:2
+    container_name: m_caddy
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - app
+      - n8n
+      - docs
+      - ollama
+      - dozzle
+    networks:
+      - backend
+
+volumes:
+  caddy_data:
+  caddy_config:
+
+networks:
+  backend:
+    driver: bridge

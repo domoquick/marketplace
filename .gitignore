@@ -1,0 +1,40 @@
+# Docker volumes locaux
+/marketplace/data/mysql/
+/marketplace/data/redis/
+/marketplace/n8n/
+/marketplace/docs/site/
+/marketplace/ollama/
+
+# Symfony / PHP
+/app/vendor/
+
+# Node / npm
+node_modules/
+npm-debug.log
+yarn-error.log
+
+# Logs et caches
+*.log
+*.cache
+*.lock
+.DS_Store
+
+# Système
+Thumbs.db
+var/
+.env
+.env.prod
+.env.local
+.env.dev
+.env.prod.local
+.env.test
+/.idea
+/.vscode
+*.bak
+*.swp
+
+# Certificats SSL locaux
+certs/*.pem
+!certs/caddy_local_certs.conf
+!certs/README.md
+!certs/generate_certs.sh

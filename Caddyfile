@@ -1,0 +1,89 @@
+# Local dev (use hosts entries to map to 127.0.0.1)
+{
+    local_certs
+    email carlos.paz@marketplace.dev
+    http_port 80
+    https_port 443 
+}
+app.marketplace.dev {
+    root * /var/www/html/public
+    php_fastcgi app:9000
+    file_server
+}
+db.marketplace.dev {
+    reverse_proxy phpmyadmin:80
+}
+redis.marketplace.dev {
+    reverse_proxy redis-commander:8081
+}
+n8n.marketplace.dev {
+    reverse_proxy n8n:5678
+    basic_auth {
+        admin changeme
+    }
+}
+docs.marketplace.dev {
+    reverse_proxy docs:8000
+}
+ollama.marketplace.dev {
+    reverse_proxy ollama:11434
+}
+mail.marketplace.dev {
+    reverse_proxy mailhog:8025
+}
+logs.marketplace.dev {
+    reverse_proxy dozzle:8080
+}
+
+# Staging
+app.staging.domoquick.com {
+    root * /var/www/html/public
+    php_fastcgi app:9000
+    encode gzip
+    file_server
+}
+docs.staging.domoquick.com {
+    reverse_proxy docs:8000
+    encode gzip
+}
+n8n.staging.domoquick.com {
+    reverse_proxy n8n:5678
+    basic_auth {
+        admin changeme
+    }
+    encode gzip
+}
+ollama.staging.domoquick.com {
+    reverse_proxy ollama:11434
+    encode gzip
+}
+
+# Production
+domoquick.com {
+    root * /var/www/html/public
+    php_fastcgi app:9000
+    encode gzip
+    file_server
+}
+docs.domoquick.com {
+    reverse_proxy docs:8000
+    encode gzip
+}
+n8n.domoquick.com {
+    reverse_proxy n8n:5678
+    basic_auth {
+        admin changeme
+    }
+    encode gzip
+}
+ollama.domoquick.com {
+    reverse_proxy ollama:11434
+    encode gzip
+}
+logs.domoquick.com {
+    reverse_proxy dozzle:8080
+    basic_auth {
+        admin chengeme
+    }
+    encode gzip
+}

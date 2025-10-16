@@ -1,0 +1,13 @@
+{
+  "name": "symfony_optimizer",
+  "description": "Agent local pour analyser le code et g\u00e9n\u00e9rer des suggestions/documentation.",
+  "version": "1.0.0",
+  "entrypoint": "analyze",
+  "params": {
+    "project_path": "/srv/marketplace/app",
+    "report_output": "/srv/marketplace/marketplace/docs/content/developer/symfony-analysis.md"
+  },
+  "models": {
+    "local_ollama": "mistral-7b"
+  }
+}

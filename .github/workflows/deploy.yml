@@ -1,0 +1,52 @@
+name: CI/CD Build & Deploy
+
+on:
+  push:
+    branches: [ "staging", "main" ]
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Qemu
+        uses: docker/setup-qemu-action@v2
+
+      - name: Login to Docker Hub
+        uses: docker/login-action@v2
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+      - name: Build and push (local tag)
+        run: |
+          IMAGE=ghcr.io/${{ github.repository_owner }}/marketplace:${{ github.sha }}
+          docker build -t $IMAGE .
+          echo "built $IMAGE"
+          docker save $IMAGE -o image.tar
+
+      - name: Transfer and deploy to server
+        uses: appleboy/scp-action@master
+        with:
+          host: ${{ secrets.PROD_HOST }}
+          username: ${{ secrets.PROD_USER }}
+          key: ${{ secrets.PROD_SSH_KEY }}
+          port: 22
+          source: "image.tar,docker-compose.prod.yml,Caddyfile"
+          target: ${{ github.ref == 'refs/heads/main' && secrets.PROD_PATH || secrets.STAGING_PATH }}
+
+      - name: Remote deploy (load image and up)
+        uses: appleboy/ssh-action@master
+        with:
+          host: ${{ secrets.PROD_HOST }}
+          username: ${{ secrets.PROD_USER }}
+          key: ${{ secrets.PROD_SSH_KEY }}
+          script: |
+            set -e
+            TARGET=${{ github.ref == 'refs/heads/main' && secrets.PROD_PATH || secrets.STAGING_PATH }}
+            cd $TARGET
+            docker load -i image.tar || true
+            docker compose -f docker-compose.prod.yml pull || true
+            docker compose -f docker-compose.prod.yml up -d --build
